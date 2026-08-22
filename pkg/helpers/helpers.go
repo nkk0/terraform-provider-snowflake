@@ -103,7 +103,12 @@ func DecodeSnowflakeIDLegacy(id string) sdk.ObjectIdentifier {
 // This is a legacy function. Use Parse<level>ObjectIdentifier instead.
 // This function is still used in the preview resources. The end goal is to use new Parse<level>ObjectIdentifier functions instead.
 func DecodeSnowflakeIDErrLegacy[ID sdk.ObjectIdentifierConstraint](id string) (ID, error) {
-	return DecodeSnowflakeIDLegacy(id).(ID), nil
+	decodedId, ok := DecodeSnowflakeIDLegacy(id).(ID)
+	if !ok {
+		var zero ID
+		return zero, fmt.Errorf(`unable to read the resource id %[1]q as %[2]T: expected the %[3]q-delimited format documented for this resource (e.g. "database_name%[3]sschema_name%[3]sobject_name" for schema-level objects)`, id, zero, IDDelimiter)
+	}
+	return decodedId, nil
 }
 
 // DecodeSnowflakeParameterID decodes identifier (usually passed as one of the parameter in tf configuration) into sdk.ObjectIdentifier.

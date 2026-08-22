@@ -24,6 +24,22 @@ for changes required after enabling given [Snowflake BCR Bundle](https://docs.sn
 > [!TIP]
 > If you're still using the `Snowflake-Labs/snowflake` source, see [Upgrading from Snowflake-Labs Provider](./SNOWFLAKEDB_MIGRATION.md) to upgrade to the snowflakedb namespace.
 
+## v2.20.x ➞ v2.21.0
+
+### *(bug fix)* Fixed provider crash on incorrectly formatted `snowflake_stage` and `snowflake_alert` resource ids
+
+Reading, updating, or deleting a `snowflake_stage` or `snowflake_alert` resource whose id was not in the documented pipe-delimited format crashed the whole provider process with:
+
+```
+panic: interface conversion: sdk.ObjectIdentifier is sdk.AccountObjectIdentifier, not sdk.SchemaObjectIdentifier
+```
+
+(on some versions the crash surfaces only as `Error: Plugin did not respond`). Both resources import via state passthrough, so the most common trigger was importing with a fully-qualified identifier, e.g. `'"database_name"."schema_name"."object_name"'` — the format used by the newer resources — instead of the pipe-delimited format documented for these two resources. The malformed id was accepted at import time and then crashed every subsequent operation, including `terraform plan`.
+
+These operations now fail with an actionable error instead of crashing. No changes in configuration are required. If you hit the new error during import, re-import using the documented id format, e.g. `terraform import snowflake_stage.example 'database_name|schema_name|stage_name'`.
+
+Reference: [#2906](https://github.com/snowflakedb/terraform-provider-snowflake/issues/2906)
+
 ## v2.19.x ➞ v2.20.0
 
 ### *(new feature)* New hybrid table resource

@@ -135,7 +135,10 @@ func Alert() *schema.Resource {
 // ReadAlert implements schema.ReadContextFunc.
 func ReadAlert(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*provider.Context).Client
-	id := helpers.DecodeSnowflakeIDLegacy(d.Id()).(sdk.SchemaObjectIdentifier)
+	id, err := helpers.DecodeSnowflakeIDErrLegacy[sdk.SchemaObjectIdentifier](d.Id())
+	if err != nil {
+		return diag.FromErr(err)
+	}
 
 	alert, err := client.Alerts.ShowByIDSafely(ctx, id)
 	if err != nil {
@@ -293,7 +296,10 @@ func getAlertSchedule(v any) string {
 // UpdateAlert implements schema.UpdateContextFunc.
 func UpdateAlert(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*provider.Context).Client
-	objectIdentifier := helpers.DecodeSnowflakeIDLegacy(d.Id()).(sdk.SchemaObjectIdentifier)
+	objectIdentifier, err := helpers.DecodeSnowflakeIDErrLegacy[sdk.SchemaObjectIdentifier](d.Id())
+	if err != nil {
+		return diag.FromErr(err)
+	}
 
 	enabled := d.Get("enabled").(bool)
 	if d.HasChanges("enabled", "warehouse", "alert_schedule", "condition", "action", "comment") {

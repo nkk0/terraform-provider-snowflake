@@ -192,6 +192,57 @@ func (i unsupportedObjectIdentifier) FullyQualifiedNameEscaped() string {
 	return "fully qualified name escaped"
 }
 
+func Test_DecodeSnowflakeIDErrLegacy(t *testing.T) {
+	t.Run("decodes pipe-delimited schema object identifier", func(t *testing.T) {
+		id, err := DecodeSnowflakeIDErrLegacy[sdk.SchemaObjectIdentifier]("db|schema|object")
+
+		require.NoError(t, err)
+		require.Equal(t, sdk.NewSchemaObjectIdentifier("db", "schema", "object"), id)
+	})
+
+	t.Run("decodes pipe-delimited schema object identifier with special characters", func(t *testing.T) {
+		id, err := DecodeSnowflakeIDErrLegacy[sdk.SchemaObjectIdentifier]("RAW|MWB_PRIMARY|NO DATA ALERT")
+
+		require.NoError(t, err)
+		require.Equal(t, sdk.NewSchemaObjectIdentifier("RAW", "MWB_PRIMARY", "NO DATA ALERT"), id)
+	})
+
+	t.Run("decodes pipe-delimited account object identifier", func(t *testing.T) {
+		id, err := DecodeSnowflakeIDErrLegacy[sdk.AccountObjectIdentifier]("object")
+
+		require.NoError(t, err)
+		require.Equal(t, sdk.NewAccountObjectIdentifier("object"), id)
+	})
+
+	t.Run("errors instead of panicking on a fully-qualified dotted identifier", func(t *testing.T) {
+		// Regression test: a `.`-separated, quoted identifier has no `|` separators, decodes to a
+		// one-part identifier, and previously panicked with an interface conversion when a
+		// three-part identifier was requested.
+		_, err := DecodeSnowflakeIDErrLegacy[sdk.SchemaObjectIdentifier](`"RAW"."FIRCO"."FIRCO_S3_STAGE"`)
+
+		require.ErrorContains(t, err, `unable to read the resource id "\"RAW\".\"FIRCO\".\"FIRCO_S3_STAGE\"" as sdk.SchemaObjectIdentifier`)
+	})
+
+	t.Run("errors on too few parts", func(t *testing.T) {
+		_, err := DecodeSnowflakeIDErrLegacy[sdk.SchemaObjectIdentifier]("db|object")
+
+		require.ErrorContains(t, err, "unable to read the resource id")
+	})
+
+	t.Run("errors on too many parts", func(t *testing.T) {
+		_, err := DecodeSnowflakeIDErrLegacy[sdk.SchemaObjectIdentifier]("a|b|c|d|e")
+
+		require.ErrorContains(t, err, "unable to read the resource id")
+	})
+
+	t.Run("errors on part count matching a type outside the constraint", func(t *testing.T) {
+		// Four parts decode to sdk.TableColumnIdentifier, which never matches the requested type.
+		_, err := DecodeSnowflakeIDErrLegacy[sdk.SchemaObjectIdentifier]("db|schema|table|column")
+
+		require.ErrorContains(t, err, "unable to read the resource id")
+	})
+}
+
 func Test_DecodeSnowflakeAccountIdentifier(t *testing.T) {
 	t.Run("decodes account identifier", func(t *testing.T) {
 		id, err := DecodeSnowflakeAccountIdentifier("abc.def")

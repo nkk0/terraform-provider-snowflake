@@ -182,7 +182,10 @@ func CreateStage(ctx context.Context, d *schema.ResourceData, meta any) diag.Dia
 
 func ReadStage(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*provider.Context).Client
-	id := helpers.DecodeSnowflakeIDLegacy(d.Id()).(sdk.SchemaObjectIdentifier)
+	id, err := helpers.DecodeSnowflakeIDErrLegacy[sdk.SchemaObjectIdentifier](d.Id())
+	if err != nil {
+		return diag.FromErr(err)
+	}
 
 	stage, err := client.Stages.ShowByIDSafely(ctx, id)
 	if err != nil {
@@ -280,7 +283,10 @@ func ReadStage(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagn
 }
 
 func UpdateStage(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
-	id := helpers.DecodeSnowflakeIDLegacy(d.Id()).(sdk.SchemaObjectIdentifier)
+	id, err := helpers.DecodeSnowflakeIDErrLegacy[sdk.SchemaObjectIdentifier](d.Id())
+	if err != nil {
+		return diag.FromErr(err)
+	}
 
 	builder := snowflake.NewStageBuilder(id.Name(), id.DatabaseName(), id.SchemaName())
 
