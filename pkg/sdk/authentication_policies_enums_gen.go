@@ -114,14 +114,16 @@ func ToMfaAuthenticationMethodsReadOption(s string) (MfaAuthenticationMethodsRea
 type MfaEnrollmentOption string
 
 const (
-	MfaEnrollmentOptionRequired             MfaEnrollmentOption = "REQUIRED"
-	MfaEnrollmentOptionRequiredPasswordOnly MfaEnrollmentOption = "REQUIRED_PASSWORD_ONLY"
-	MfaEnrollmentOptionOptional             MfaEnrollmentOption = "OPTIONAL"
+	MfaEnrollmentOptionRequired                        MfaEnrollmentOption = "REQUIRED"
+	MfaEnrollmentOptionRequiredPasswordOnly            MfaEnrollmentOption = "REQUIRED_PASSWORD_ONLY"
+	MfaEnrollmentOptionRequiredSnowflakeUiPasswordOnly MfaEnrollmentOption = "REQUIRED_SNOWFLAKE_UI_PASSWORD_ONLY"
+	MfaEnrollmentOptionOptional                        MfaEnrollmentOption = "OPTIONAL"
 )
 
 var AllMfaEnrollmentOptions = []MfaEnrollmentOption{
 	MfaEnrollmentOptionRequired,
 	MfaEnrollmentOptionRequiredPasswordOnly,
+	MfaEnrollmentOptionRequiredSnowflakeUiPasswordOnly,
 	MfaEnrollmentOptionOptional,
 }
 
@@ -132,6 +134,8 @@ func ToMfaEnrollmentOption(s string) (MfaEnrollmentOption, error) {
 		return MfaEnrollmentOptionRequired, nil
 	case string(MfaEnrollmentOptionRequiredPasswordOnly):
 		return MfaEnrollmentOptionRequiredPasswordOnly, nil
+	case string(MfaEnrollmentOptionRequiredSnowflakeUiPasswordOnly):
+		return MfaEnrollmentOptionRequiredSnowflakeUiPasswordOnly, nil
 	case string(MfaEnrollmentOptionOptional):
 		return MfaEnrollmentOptionOptional, nil
 	default:

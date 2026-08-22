@@ -98,6 +98,13 @@ func TestAuthenticationPolicies_Create(t *testing.T) {
 		assertOptsValidAndSQLEquals(t, opts, "CREATE AUTHENTICATION POLICY %s SECURITY_INTEGRATIONS = ('ALL')", id.FullyQualifiedName())
 	})
 
+	// variant added manually
+	t.Run("with mfa enrollment - REQUIRED_SNOWFLAKE_UI_PASSWORD_ONLY", func(t *testing.T) {
+		opts := defaultOpts()
+		opts.MfaEnrollment = Pointer(MfaEnrollmentOptionRequiredSnowflakeUiPasswordOnly)
+		assertOptsValidAndSQLEquals(t, opts, "CREATE AUTHENTICATION POLICY %s MFA_ENROLLMENT = REQUIRED_SNOWFLAKE_UI_PASSWORD_ONLY", id.FullyQualifiedName())
+	})
+
 	t.Run("all options", func(t *testing.T) {
 		opts := defaultOpts()
 		opts.OrReplace = Bool(true)
@@ -249,6 +256,14 @@ func TestAuthenticationPolicies_Alter(t *testing.T) {
 			},
 		}
 		assertOptsValidAndSQLEquals(t, opts, "ALTER AUTHENTICATION POLICY %s SET AUTHENTICATION_METHODS = ('SAML')", id.FullyQualifiedName())
+	})
+
+	t.Run("alter: set mfa enrollment - REQUIRED_SNOWFLAKE_UI_PASSWORD_ONLY", func(t *testing.T) {
+		opts := defaultOpts()
+		opts.Set = &AuthenticationPolicySet{
+			MfaEnrollment: Pointer(MfaEnrollmentOptionRequiredSnowflakeUiPasswordOnly),
+		}
+		assertOptsValidAndSQLEquals(t, opts, "ALTER AUTHENTICATION POLICY %s SET MFA_ENROLLMENT = REQUIRED_SNOWFLAKE_UI_PASSWORD_ONLY", id.FullyQualifiedName())
 	})
 
 	t.Run("alter: set all options", func(t *testing.T) {

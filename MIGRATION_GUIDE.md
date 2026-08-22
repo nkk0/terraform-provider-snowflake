@@ -24,6 +24,14 @@ for changes required after enabling given [Snowflake BCR Bundle](https://docs.sn
 > [!TIP]
 > If you're still using the `Snowflake-Labs/snowflake` source, see [Upgrading from Snowflake-Labs Provider](./SNOWFLAKEDB_MIGRATION.md) to upgrade to the snowflakedb namespace.
 
+## v2.20.x ➞ v2.21.0
+
+### *(bug fix)* `snowflake_authentication_policy` now accepts `mfa_enrollment = "REQUIRED_SNOWFLAKE_UI_PASSWORD_ONLY"`
+
+Snowflake can report `MFA_ENROLLMENT = REQUIRED_SNOWFLAKE_UI_PASSWORD_ONLY` on an authentication policy (the value is part of [Snowflake's gradual deprecation of single-factor passwords](https://docs.snowflake.com/en/sql-reference/sql/create-authentication-policy) and is also listed as an allowed `MFA_ENROLLMENT` value by [BCR-2086](https://docs.snowflake.com/en/release-notes/bcr-bundles/2025_06/bcr-2086)). The provider knew the value on the read path but rejected it in configuration, so a policy in this state could not be adopted: the imported value failed validation when written back to the configuration, and omitting the field planned a real `ALTER ... UNSET MFA_ENROLLMENT`.
+
+`mfa_enrollment` now accepts `REQUIRED_SNOWFLAKE_UI_PASSWORD_ONLY`, so such policies can be imported and managed at parity (no `SET`/`UNSET` is issued when the configuration matches the live value). No changes to existing configurations are required. Note that Snowflake documents this value as one it sets itself; if your account rejects setting it directly, treat it as read-only and only use it to mirror the live policy state.
+
 ## v2.19.x ➞ v2.20.0
 
 ### *(new feature)* New hybrid table resource

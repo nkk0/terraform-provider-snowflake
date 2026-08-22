@@ -21,7 +21,7 @@ var (
 	)
 	MfaEnrollmentOptionEnumDef = g.NewEnum(
 		"MfaEnrollmentOption", "MfaEnrollmentOptions",
-		"REQUIRED", "REQUIRED_PASSWORD_ONLY", "OPTIONAL",
+		"REQUIRED", "REQUIRED_PASSWORD_ONLY", "REQUIRED_SNOWFLAKE_UI_PASSWORD_ONLY", "OPTIONAL",
 	)
 	MfaEnrollmentReadOptionEnumDef = g.NewEnum(
 		"MfaEnrollmentReadOption", "MfaEnrollmentReadOptions",
