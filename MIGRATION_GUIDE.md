@@ -24,6 +24,14 @@ for changes required after enabling given [Snowflake BCR Bundle](https://docs.sn
 > [!TIP]
 > If you're still using the `Snowflake-Labs/snowflake` source, see [Upgrading from Snowflake-Labs Provider](./SNOWFLAKEDB_MIGRATION.md) to upgrade to the snowflakedb namespace.
 
+## v2.20.x ➞ v2.21.0
+
+### *(bug fix)* Actionable errors for malformed `snowflake_file_format` resource ids
+
+Importing (or otherwise operating on) a `snowflake_file_format` resource whose id was not in the documented pipe-delimited format failed with a bare `Error: not CSV compatible` (or the equally cryptic `4 fields allowed`), without mentioning the offending id or the expected format. The most common trigger was importing with a fully-qualified identifier, e.g. `'"database_name"."schema_name"."file_format_name"'` — the id format documented for the newer per-type file format resources — instead of `'database_name|schema_name|file_format_name'`.
+
+These operations now fail with an error that names the offending id and the expected format. No changes in configuration are required. If you hit the new error during import, re-import using the documented id format, e.g. `terraform import snowflake_file_format.example 'database_name|schema_name|file_format_name'`. Note that `snowflake_file_format` is deprecated - use the per-type resources (`snowflake_file_format_csv`, `snowflake_file_format_json`, ...) for new configurations.
+
 ## v2.19.x ➞ v2.20.0
 
 ### *(new feature)* New hybrid table resource

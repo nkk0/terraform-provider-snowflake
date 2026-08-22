@@ -1155,14 +1155,14 @@ func fileFormatIDFromString(stringID string) (*fileFormatID, error) {
 	reader.Comma = fileFormatIDDelimiter
 	lines, err := reader.ReadAll()
 	if err != nil {
-		return nil, fmt.Errorf("not CSV compatible")
+		return nil, fmt.Errorf(`unable to read the file format resource id %[1]q, expected the pipe-delimited format %[2]q: %[3]w`, stringID, "database_name|schema_name|file_format_name", err)
 	}
 
 	if len(lines) != 1 {
-		return nil, fmt.Errorf("1 line at a time")
+		return nil, fmt.Errorf(`unexpected number of lines %[1]d in file format resource id %[2]q, expected 1 in a form of %[3]q`, len(lines), stringID, "database_name|schema_name|file_format_name")
 	}
 	if len(lines[0]) != 3 {
-		return nil, fmt.Errorf("4 fields allowed")
+		return nil, fmt.Errorf(`unexpected number of parts %[1]d in file format resource id %[2]q, expected 3 in a form of %[3]q`, len(lines[0]), stringID, "database_name|schema_name|file_format_name")
 	}
 
 	return &fileFormatID{
