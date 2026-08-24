@@ -9,6 +9,7 @@ import (
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/helpers/random"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/acceptance/testenvs"
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/resources"
+	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/sdk"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 )
@@ -43,12 +44,54 @@ func TestAcc_ManagedAccount(t *testing.T) {
 					resource.TestCheckResourceAttr("snowflake_managed_account.test", "type", "READER"),
 				),
 			},
+			// changing the admin credentials after creation is ignored and does not plan a replacement
+			{
+				Config:   managedAccountConfig(id.Name(), fmt.Sprintf("%s_changed", adminName), random.Password()),
+				PlanOnly: true,
+			},
 			// IMPORT
 			{
 				ResourceName:            "snowflake_managed_account.test",
 				ImportState:             true,
 				ImportStateVerify:       true,
 				ImportStateVerifyIgnore: []string{"admin_name", "admin_password"},
+			},
+		},
+	})
+}
+
+// proves that a pre-existing managed account can be imported and planned without recreating it,
+// even though the admin credentials cannot be read back from Snowflake
+func TestAcc_ManagedAccount_Import(t *testing.T) {
+	testenvs.SkipTestIfSet(t, testenvs.SkipManagedAccountTest, "error: 090337 (23001): Number of managed accounts allowed exceeded the limit. Please contact Snowflake support")
+
+	id := testClient().Ids.RandomAccountObjectIdentifier()
+	adminName := random.AdminName()
+	adminPass := random.Password()
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckDestroy(t, resources.ManagedAccount),
+		Steps: []resource.TestStep{
+			{
+				PreConfig: func() {
+					_, cleanup := testClient().ManagedAccount.CreateManagedAccountWithRequest(t, id,
+						sdk.NewCreateManagedAccountRequest(id, *sdk.NewCreateManagedAccountParamsRequest(adminName, adminPass).WithComment(managedAccountComment)))
+					t.Cleanup(cleanup)
+				},
+				// the credentials in the config intentionally differ from the ones used at creation
+				Config:             managedAccountConfig(id.Name(), fmt.Sprintf("%s_other", adminName), random.Password()),
+				ResourceName:       "snowflake_managed_account.test",
+				ImportState:        true,
+				ImportStatePersist: true,
+				ImportStateId:      id.Name(),
+			},
+			{
+				Config:   managedAccountConfig(id.Name(), fmt.Sprintf("%s_other", adminName), random.Password()),
+				PlanOnly: true,
 			},
 		},
 	})

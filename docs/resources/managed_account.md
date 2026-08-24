@@ -41,8 +41,8 @@ variable "admin_password" {
 
 ### Required
 
-- `admin_name` (String) Identifier, as well as login name, for the initial user in the managed account. This user serves as the account administrator for the account.
-- `admin_password` (String, Sensitive) Password for the initial user in the managed account. Check [Snowflake-provided password policy](https://docs.snowflake.com/en/user-guide/admin-user-management#snowflake-provided-password-policy).
+- `admin_name` (String) Identifier, as well as login name, for the initial user in the managed account. This user serves as the account administrator for the account. The value is used only when creating the managed account and cannot be read back, so changes to it after creation (including after import) are ignored. External changes for this field won't be detected. In case you want to apply external changes, you can re-create the resource manually using "terraform taint".
+- `admin_password` (String, Sensitive) Password for the initial user in the managed account. Check [Snowflake-provided password policy](https://docs.snowflake.com/en/user-guide/admin-user-management#snowflake-provided-password-policy). The value is used only when creating the managed account and cannot be read back, so changes to it after creation (including after import) are ignored. External changes for this field won't be detected. In case you want to apply external changes, you can re-create the resource manually using "terraform taint".
 - `name` (String) Identifier for the managed account; must be unique for your account.
 
 ### Optional

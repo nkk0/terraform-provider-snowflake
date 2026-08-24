@@ -24,6 +24,16 @@ for changes required after enabling given [Snowflake BCR Bundle](https://docs.sn
 > [!TIP]
 > If you're still using the `Snowflake-Labs/snowflake` source, see [Upgrading from Snowflake-Labs Provider](./SNOWFLAKEDB_MIGRATION.md) to upgrade to the snowflakedb namespace.
 
+## v2.20.x ➞ v2.21.0
+
+### snowflake_managed_account: admin credential changes are now ignored after creation
+
+`admin_name` and `admin_password` in `snowflake_managed_account` are used only when the managed account is created and cannot be read back from Snowflake. Previously, any change to these fields (including the values missing from the state after `terraform import`) planned a destroy-and-recreate of the managed account, which made importing pre-existing managed accounts impossible without recreating them.
+
+These fields now behave like the corresponding fields on `snowflake_account`: they are applied at creation time and changes to them are ignored afterwards (following the [default values](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/guides/identifiers_rework_design_decisions#default-values) approach). To import a pre-existing managed account, set `admin_name` and `admin_password` in the configuration to any valid values; they will not be applied to the imported account.
+
+No changes are required for existing configurations.
+
 ## v2.19.x ➞ v2.20.0
 
 ### *(new feature)* New hybrid table resource
