@@ -7,6 +7,7 @@ const (
 	AccountAuthenticationPolicyAttachment                  resource = "snowflake_account_authentication_policy_attachment"
 	AccountParameter                                       resource = "snowflake_account_parameter"
 	AccountPasswordPolicyAttachment                        resource = "snowflake_account_password_policy_attachment"
+	AccountResourceMonitorAttachment                       resource = "snowflake_account_resource_monitor_attachment"
 	AccountRole                                            resource = "snowflake_account_role"
 	AccountSessionPolicyAttachment                         resource = "snowflake_account_session_policy_attachment"
 	Alert                                                  resource = "snowflake_alert"

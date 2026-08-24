@@ -24,6 +24,16 @@ for changes required after enabling given [Snowflake BCR Bundle](https://docs.sn
 > [!TIP]
 > If you're still using the `Snowflake-Labs/snowflake` source, see [Upgrading from Snowflake-Labs Provider](./SNOWFLAKEDB_MIGRATION.md) to upgrade to the snowflakedb namespace.
 
+## v2.20.x ➞ v2.21.0
+
+### *(new feature)* New account resource monitor attachment resource
+
+We have added a new preview resource for setting the account-level resource monitor: [snowflake_account_resource_monitor_attachment](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/account_resource_monitor_attachment). It models `ALTER ACCOUNT SET RESOURCE_MONITOR = ...` ([documentation](https://docs.snowflake.com/en/user-guide/resource-monitors)), which previously could not be expressed with any resource or attribute.
+
+This feature will be marked as stable in a future release. Breaking changes are expected, even without bumping the major version. To use it, add `snowflake_account_resource_monitor_attachment_resource` to the `preview_features_enabled` field in the provider configuration.
+
+No changes are required for existing configurations unless you want to adopt this preview feature with Terraform.
+
 ## v2.19.x ➞ v2.20.0
 
 ### *(new feature)* New hybrid table resource

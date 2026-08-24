@@ -3,6 +3,7 @@
 
 - [snowflake_account_authentication_policy_attachment](./docs/resources/account_authentication_policy_attachment)
 - [snowflake_account_password_policy_attachment](./docs/resources/account_password_policy_attachment)
+- [snowflake_account_resource_monitor_attachment](./docs/resources/account_resource_monitor_attachment)
 - [snowflake_alert](./docs/resources/alert)
 - [snowflake_api_integration](./docs/resources/api_integration)
 - [snowflake_api_integration_amazon_api_gateway](./docs/resources/api_integration_amazon_api_gateway)

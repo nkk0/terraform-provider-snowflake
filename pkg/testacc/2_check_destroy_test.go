@@ -706,6 +706,31 @@ func CheckAccountPasswordPolicyAttachmentDestroy(t *testing.T) func(*terraform.S
 	return checkAccountPolicyAttachmentDestroy(t, resources.AccountPasswordPolicyAttachment, sdk.PolicyKindPasswordPolicy)
 }
 
+// CheckAccountResourceMonitorAttachmentDestroy is a custom check that should be later incorporated into generic CheckDestroy
+func CheckAccountResourceMonitorAttachmentDestroy(t *testing.T) func(*terraform.State) error {
+	t.Helper()
+	return func(s *terraform.State) error {
+		for _, rs := range s.RootModule().Resources {
+			if rs.Type != resources.AccountResourceMonitorAttachment.String() {
+				continue
+			}
+			id, err := sdk.ParseAccountObjectIdentifier(rs.Primary.ID)
+			if err != nil {
+				return err
+			}
+			monitor, err := atc.defaultTestEnv.client.ResourceMonitors.ShowByID(context.Background(), id)
+			if err != nil {
+				// the referenced resource monitor may have been dropped as well
+				continue
+			}
+			if monitor.Level != nil && *monitor.Level == sdk.ResourceMonitorLevelAccount {
+				return fmt.Errorf("account resource monitor attachment %v still exists", rs.Primary.ID)
+			}
+		}
+		return nil
+	}
+}
+
 // CheckUserAuthenticationPolicyAttachmentDestroy is a custom checks that should be later incorporated into generic CheckDestroy
 func CheckUserAuthenticationPolicyAttachmentDestroy(t *testing.T) func(*terraform.State) error {
 	t.Helper()

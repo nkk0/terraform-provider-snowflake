@@ -1,0 +1,1 @@
+terraform import snowflake_account_resource_monitor_attachment.example 'monitor_name'
