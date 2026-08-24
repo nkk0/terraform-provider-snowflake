@@ -148,6 +148,7 @@ const (
 	UserSessionPolicyAttachment                            resource = "snowflake_user_session_policy_attachment"
 	TableStorageLifecyclePolicyAttachment                  resource = "snowflake_table_storage_lifecycle_policy_attachment"
 	View                                                   resource = "snowflake_view"
+	WebhookNotificationIntegration                         resource = "snowflake_webhook_notification_integration"
 	Warehouse                                              resource = "snowflake_warehouse"
 	WarehouseAdaptive                                      resource = "snowflake_warehouse_adaptive"
 	WarehouseInteractive                                   resource = "snowflake_warehouse_interactive"

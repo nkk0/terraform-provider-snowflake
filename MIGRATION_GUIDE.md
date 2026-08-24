@@ -24,6 +24,16 @@ for changes required after enabling given [Snowflake BCR Bundle](https://docs.sn
 > [!TIP]
 > If you're still using the `Snowflake-Labs/snowflake` source, see [Upgrading from Snowflake-Labs Provider](./SNOWFLAKEDB_MIGRATION.md) to upgrade to the snowflakedb namespace.
 
+## v2.20.x ➞ v2.21.0
+
+### *(new feature)* New webhook notification integration resource
+
+We have added a new preview resource for managing webhook notification integrations (TYPE = WEBHOOK): [snowflake_webhook_notification_integration](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/webhook_notification_integration). Check the [official Snowflake documentation](https://docs.snowflake.com/en/user-guide/notifications/webhook-notifications) to know more. Previously, webhook notification integrations could not be modeled with the legacy `snowflake_notification_integration` resource.
+
+This feature will be marked as stable in a future release. Breaking changes are expected, even without bumping the major version. To use it, add `snowflake_webhook_notification_integration_resource` to the `preview_features_enabled` field in the provider configuration.
+
+No changes are required for existing configurations unless you want to adopt this preview feature with Terraform.
+
 ## v2.19.x ➞ v2.20.0
 
 ### *(new feature)* New hybrid table resource

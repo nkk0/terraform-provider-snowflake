@@ -1,0 +1,1 @@
+terraform import snowflake_webhook_notification_integration.example 'webhook_integration_name'

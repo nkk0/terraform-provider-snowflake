@@ -70,3 +70,4 @@
 - [snowflake_user_public_keys](./docs/resources/user_public_keys)
 - [snowflake_warehouse_adaptive](./docs/resources/warehouse_adaptive)
 - [snowflake_warehouse_interactive](./docs/resources/warehouse_interactive)
+- [snowflake_webhook_notification_integration](./docs/resources/webhook_notification_integration)

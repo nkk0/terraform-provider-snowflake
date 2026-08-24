@@ -737,6 +737,7 @@ func getResources() map[string]*schema.Resource {
 		"snowflake_user_session_policy_attachment":                               resources.UserSessionPolicyAttachment(),
 		"snowflake_table_storage_lifecycle_policy_attachment":                    resources.TableStorageLifecyclePolicyAttachment(),
 		"snowflake_view":                                                         resources.View(),
+		"snowflake_webhook_notification_integration":                             resources.WebhookNotificationIntegration(),
 		"snowflake_warehouse":                                                    resources.Warehouse(),
 		"snowflake_warehouse_adaptive":                                           resources.WarehouseAdaptive(),
 		"snowflake_warehouse_interactive":                                        resources.WarehouseInteractive(),
