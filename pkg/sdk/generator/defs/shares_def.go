@@ -14,7 +14,8 @@ var sharePairs = g.StructPair("shareRow", "Share").
 	Text("owner_account").
 	Text("name").
 	AccountObjectIdentifier("database_name", g.WithPlainFieldName("DatabaseName")).
-	AccountIdentifierArray("to").
+	// tolerant per-entry parsing; a single malformed entry must not drop the whole list
+	Field("to", "string", "[]AccountIdentifier", g.WithManualConvert()).
 	Text("owner").
 	Text("comment")
 

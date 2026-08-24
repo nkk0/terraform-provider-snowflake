@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log"
-	"strings"
+	"slices"
 	"time"
 
 	"github.com/Snowflake-Labs/terraform-provider-snowflake/pkg/provider/previewfeatures"
@@ -85,13 +85,7 @@ func CreateShare(ctx context.Context, d *schema.ResourceData, meta any) diag.Dia
 	accounts := expandStringList(d.Get("accounts").([]any))
 	if len(accounts) > 0 {
 		shareID := sdk.NewAccountObjectIdentifier(name)
-		accountIdentifiers := make([]sdk.AccountIdentifier, len(accounts))
-		for i, account := range accounts {
-			parts := strings.Split(account, ".")
-			orgName := parts[0]
-			accountName := parts[1]
-			accountIdentifiers[i] = sdk.NewAccountIdentifier(orgName, accountName)
-		}
+		accountIdentifiers := accountIdentifiersFromSlice(accounts)
 		err := setShareAccounts(ctx, client, shareID, accountIdentifiers)
 		if err != nil {
 			return diag.FromErr(err)
@@ -195,10 +189,7 @@ func ReadShare(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagn
 func accountIdentifiersFromSlice(accounts []string) []sdk.AccountIdentifier {
 	accountIdentifiers := make([]sdk.AccountIdentifier, len(accounts))
 	for i, account := range accounts {
-		parts := strings.Split(account, ".")
-		orgName := parts[0]
-		accountName := parts[1]
-		accountIdentifiers[i] = sdk.NewAccountIdentifier(orgName, accountName)
+		accountIdentifiers[i] = sdk.NewAccountIdentifierFromFullyQualifiedName(account)
 	}
 	return accountIdentifiers
 }
@@ -210,17 +201,30 @@ func UpdateShare(ctx context.Context, d *schema.ResourceData, meta any) diag.Dia
 
 	if d.HasChange("accounts") {
 		o, n := d.GetChange("accounts")
-		oldAccounts := expandStringList(o.([]any))
-		newAccounts := expandStringList(n.([]any))
-		if len(newAccounts) == 0 {
-			accountIdentifiers := accountIdentifiersFromSlice(oldAccounts)
-			err := client.Shares.Alter(ctx, sdk.NewAlterShareRequest(id).WithRemove(sdk.ShareRemoveRequest{Accounts: accountIdentifiers}))
+		oldAccounts := accountIdentifiersFromSlice(expandStringList(o.([]any)))
+		newAccounts := accountIdentifiersFromSlice(expandStringList(n.([]any)))
+
+		removedAccounts := make([]sdk.AccountIdentifier, 0)
+		for _, account := range oldAccounts {
+			if !slices.Contains(newAccounts, account) {
+				removedAccounts = append(removedAccounts, account)
+			}
+		}
+		addedAccounts := make([]sdk.AccountIdentifier, 0)
+		for _, account := range newAccounts {
+			if !slices.Contains(oldAccounts, account) {
+				addedAccounts = append(addedAccounts, account)
+			}
+		}
+
+		if len(removedAccounts) > 0 {
+			err := client.Shares.Alter(ctx, sdk.NewAlterShareRequest(id).WithRemove(sdk.ShareRemoveRequest{Accounts: removedAccounts}))
 			if err != nil {
 				return diag.FromErr(fmt.Errorf("error removing accounts from share (%v) err = %w", d.Id(), err))
 			}
-		} else {
-			accountIdentifiers := accountIdentifiersFromSlice(newAccounts)
+		}
 
+		if len(addedAccounts) > 0 {
 			share, err := client.Shares.ShowByID(ctx, id)
 			if err != nil {
 				return diag.FromErr(fmt.Errorf("error reading share (%v) err = %w", d.Id(), err))
@@ -231,9 +235,9 @@ func UpdateShare(ctx context.Context, d *schema.ResourceData, meta any) diag.Dia
 			// when no database has been granted yet — Snowflake requires at least one database
 			// on a share before accounts can be added.
 			if share.DatabaseName.Name() != "" {
-				err = client.Shares.Alter(ctx, sdk.NewAlterShareRequest(id).WithAdd(sdk.ShareAddRequest{Accounts: accountIdentifiers}))
+				err = client.Shares.Alter(ctx, sdk.NewAlterShareRequest(id).WithAdd(sdk.ShareAddRequest{Accounts: addedAccounts}))
 			} else {
-				err = setShareAccounts(ctx, client, id, accountIdentifiers)
+				err = setShareAccounts(ctx, client, id, addedAccounts)
 			}
 			if err != nil {
 				return diag.FromErr(err)
