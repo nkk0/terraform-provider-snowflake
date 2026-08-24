@@ -31,6 +31,7 @@ var accountParameterSupportedParameters = []sdk.AccountParameter{
 	sdk.AccountParameterDisableUserPrivilegeGrants,
 	sdk.AccountParameterEnableIdentifierFirstLogin,
 	sdk.AccountParameterEnableInternalStagesPrivatelink,
+	sdk.AccountParameterEnableStageS3PrivatelinkForUsEast1,
 	sdk.AccountParameterEnablePerAccountAppServicePrivatelinkUrl,
 	sdk.AccountParameterEnableTriSecretAndRekeyOptOutForImageRepository,
 	sdk.AccountParameterEnableTriSecretAndRekeyOptOutForSpcsBlockStorage,

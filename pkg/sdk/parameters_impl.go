@@ -408,6 +408,13 @@ func (legacyAccountParameters *LegacyAccountParameters) setParam(parameter Accou
 			return
 		}
 		legacyAccountParameters.EnableInternalStagesPrivatelink = b
+	case AccountParameterEnableStageS3PrivatelinkForUsEast1:
+		var b *bool
+		b, err = parseBooleanParameter(string(parameter), value)
+		if err != nil {
+			return
+		}
+		legacyAccountParameters.EnableStageS3PrivatelinkForUsEast1 = b
 	case AccountParameterEnablePerAccountAppServicePrivatelinkUrl:
 		var b *bool
 		b, err = parseBooleanParameter(string(parameter), value)

@@ -24,6 +24,14 @@ for changes required after enabling given [Snowflake BCR Bundle](https://docs.sn
 > [!TIP]
 > If you're still using the `Snowflake-Labs/snowflake` source, see [Upgrading from Snowflake-Labs Provider](./SNOWFLAKEDB_MIGRATION.md) to upgrade to the snowflakedb namespace.
 
+## v2.20.x ➞ v2.21.0
+
+### snowflake_account_parameter: added ENABLE_STAGE_S3_PRIVATELINK_FOR_US_EAST_1
+
+The `snowflake_account_parameter` resource now supports the [ENABLE_STAGE_S3_PRIVATELINK_FOR_US_EAST_1](https://docs.snowflake.com/en/user-guide/private-internal-stages-aws) account parameter, which previously was rejected with an "invalid account parameter" error.
+
+No changes are required for existing configurations.
+
 ## v2.19.x ➞ v2.20.0
 
 ### *(new feature)* New hybrid table resource

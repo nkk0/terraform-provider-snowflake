@@ -102,6 +102,34 @@ func TestSetAccountParameterEnforceNetworkRulesForInternalStages(t *testing.T) {
 	})
 }
 
+func TestSetAccountParameterEnableStageS3PrivatelinkForUsEast1(t *testing.T) {
+	opts := &AlterAccountOptions{
+		Set: &AccountSet{
+			LegacyParameters: &AccountLevelParameters{
+				AccountParameters: &LegacyAccountParameters{
+					EnableStageS3PrivatelinkForUsEast1: Bool(true),
+				},
+			},
+		},
+	}
+	t.Run("Set Enable Stage S3 Privatelink for US East 1", func(t *testing.T) {
+		assertOptsValidAndSQLEquals(t, opts, "ALTER ACCOUNT SET ENABLE_STAGE_S3_PRIVATELINK_FOR_US_EAST_1 = true")
+	})
+
+	unsetOpts := &AlterAccountOptions{
+		Unset: &AccountUnset{
+			LegacyParameters: &AccountLevelParametersUnset{
+				AccountParameters: &LegacyAccountParametersUnset{
+					EnableStageS3PrivatelinkForUsEast1: Bool(true),
+				},
+			},
+		},
+	}
+	t.Run("Unset Enable Stage S3 Privatelink for US East 1", func(t *testing.T) {
+		assertOptsValidAndSQLEquals(t, unsetOpts, "ALTER ACCOUNT UNSET ENABLE_STAGE_S3_PRIVATELINK_FOR_US_EAST_1")
+	})
+}
+
 func TestSetAccountParameterCortexCodeDailyEstCreditLimitPerUser(t *testing.T) {
 	set := func(params *LegacyAccountParameters) *AlterAccountOptions {
 		return &AlterAccountOptions{

@@ -103,6 +103,8 @@ func (v *parameters) UnsetAccountParameter(ctx context.Context, parameter Accoun
 		accountParamsUnset.EnablePersonalDatabase = Pointer(true)
 	case AccountParameterEnableSpcsBlockStorageSnowflakeFullEncryptionEnforcement:
 		accountParamsUnset.EnableSpcsBlockStorageSnowflakeFullEncryptionEnforcement = Pointer(true)
+	case AccountParameterEnableStageS3PrivatelinkForUsEast1:
+		accountParamsUnset.EnableStageS3PrivatelinkForUsEast1 = Pointer(true)
 	case AccountParameterEnableTagPropagationEventLogging:
 		accountParamsUnset.EnableTagPropagationEventLogging = Pointer(true)
 	case AccountParameterEnableUnhandledExceptionsReporting:
@@ -518,6 +520,7 @@ const (
 	AccountParameterEnableIcebergMergeOnRead                                 AccountParameter = "ENABLE_ICEBERG_MERGE_ON_READ"
 	AccountParameterEnableNotebookCreationInPersonalDb                       AccountParameter = "ENABLE_NOTEBOOK_CREATION_IN_PERSONAL_DB"
 	AccountParameterEnableSpcsBlockStorageSnowflakeFullEncryptionEnforcement AccountParameter = "ENABLE_SPCS_BLOCK_STORAGE_SNOWFLAKE_FULL_ENCRYPTION_ENFORCEMENT"
+	AccountParameterEnableStageS3PrivatelinkForUsEast1                       AccountParameter = "ENABLE_STAGE_S3_PRIVATELINK_FOR_US_EAST_1"
 	AccountParameterEnableTagPropagationEventLogging                         AccountParameter = "ENABLE_TAG_PROPAGATION_EVENT_LOGGING"
 	AccountParameterEnableEgressCostOptimizer                                AccountParameter = "ENABLE_EGRESS_COST_OPTIMIZER"
 	AccountParameterEnableIdentifierFirstLogin                               AccountParameter = "ENABLE_IDENTIFIER_FIRST_LOGIN"
@@ -658,6 +661,7 @@ var AllAccountParameters = []AccountParameter{
 	AccountParameterEnableEgressCostOptimizer,
 	AccountParameterEnableIdentifierFirstLogin,
 	AccountParameterEnableInternalStagesPrivatelink,
+	AccountParameterEnableStageS3PrivatelinkForUsEast1,
 	AccountParameterEnablePerAccountAppServicePrivatelinkUrl,
 	AccountParameterEnableTriSecretAndRekeyOptOutForImageRepository,
 	AccountParameterEnableTriSecretAndRekeyOptOutForSpcsBlockStorage,
@@ -1287,6 +1291,7 @@ type LegacyAccountParameters struct {
 	EnableUnredactedQuerySyntaxError                         *bool   `ddl:"parameter" sql:"ENABLE_UNREDACTED_QUERY_SYNTAX_ERROR"`
 	EnableTriSecretAndRekeyOptOutForImageRepository          *bool   `ddl:"parameter" sql:"ENABLE_TRI_SECRET_AND_REKEY_OPT_OUT_FOR_IMAGE_REPOSITORY"`
 	EnableSpcsBlockStorageSnowflakeFullEncryptionEnforcement *bool   `ddl:"parameter" sql:"ENABLE_SPCS_BLOCK_STORAGE_SNOWFLAKE_FULL_ENCRYPTION_ENFORCEMENT"`
+	EnableStageS3PrivatelinkForUsEast1                       *bool   `ddl:"parameter" sql:"ENABLE_STAGE_S3_PRIVATELINK_FOR_US_EAST_1"`
 	EnableTagPropagationEventLogging                         *bool   `ddl:"parameter" sql:"ENABLE_TAG_PROPAGATION_EVENT_LOGGING"`
 	EnableTriSecretAndRekeyOptOutForSpcsBlockStorage         *bool   `ddl:"parameter" sql:"ENABLE_TRI_SECRET_AND_REKEY_OPT_OUT_FOR_SPCS_BLOCK_STORAGE"`
 	EnableUnhandledExceptionsReporting                       *bool   `ddl:"parameter" sql:"ENABLE_UNHANDLED_EXCEPTIONS_REPORTING"`
@@ -1500,6 +1505,7 @@ type LegacyAccountParametersUnset struct {
 	EnablePerAccountAppServicePrivatelinkUrl                 *bool `ddl:"keyword" sql:"ENABLE_PER_ACCOUNT_APP_SERVICE_PRIVATELINK_URL"`
 	EnablePersonalDatabase                                   *bool `ddl:"keyword" sql:"ENABLE_PERSONAL_DATABASE"`
 	EnableSpcsBlockStorageSnowflakeFullEncryptionEnforcement *bool `ddl:"keyword" sql:"ENABLE_SPCS_BLOCK_STORAGE_SNOWFLAKE_FULL_ENCRYPTION_ENFORCEMENT"`
+	EnableStageS3PrivatelinkForUsEast1                       *bool `ddl:"keyword" sql:"ENABLE_STAGE_S3_PRIVATELINK_FOR_US_EAST_1"`
 	EnableTagPropagationEventLogging                         *bool `ddl:"keyword" sql:"ENABLE_TAG_PROPAGATION_EVENT_LOGGING"`
 	EnableTriSecretAndRekeyOptOutForImageRepository          *bool `ddl:"keyword" sql:"ENABLE_TRI_SECRET_AND_REKEY_OPT_OUT_FOR_IMAGE_REPOSITORY"`
 	EnableTriSecretAndRekeyOptOutForSpcsBlockStorage         *bool `ddl:"keyword" sql:"ENABLE_TRI_SECRET_AND_REKEY_OPT_OUT_FOR_SPCS_BLOCK_STORAGE"`
