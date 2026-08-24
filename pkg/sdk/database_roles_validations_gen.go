@@ -87,8 +87,8 @@ func (opts *GrantDatabaseRoleOptions) validate() error {
 		errs = append(errs, ErrInvalidObjectIdentifier)
 	}
 	if valueSet(opts.To) {
-		if !exactlyOneValueSet(opts.To.DatabaseRoleName, opts.To.AccountRoleName) {
-			errs = append(errs, errExactlyOneOf("GrantDatabaseRoleOptions.To", "DatabaseRoleName", "AccountRoleName"))
+		if !exactlyOneValueSet(opts.To.DatabaseRoleName, opts.To.AccountRoleName, opts.To.UserName) {
+			errs = append(errs, errExactlyOneOf("GrantDatabaseRoleOptions.To", "DatabaseRoleName", "AccountRoleName", "UserName"))
 		}
 	}
 	return JoinErrors(errs...)
@@ -103,8 +103,8 @@ func (opts *RevokeDatabaseRoleOptions) validate() error {
 		errs = append(errs, ErrInvalidObjectIdentifier)
 	}
 	if valueSet(opts.From) {
-		if !exactlyOneValueSet(opts.From.DatabaseRoleName, opts.From.AccountRoleName) {
-			errs = append(errs, errExactlyOneOf("RevokeDatabaseRoleOptions.From", "DatabaseRoleName", "AccountRoleName"))
+		if !exactlyOneValueSet(opts.From.DatabaseRoleName, opts.From.AccountRoleName, opts.From.UserName) {
+			errs = append(errs, errExactlyOneOf("RevokeDatabaseRoleOptions.From", "DatabaseRoleName", "AccountRoleName", "UserName"))
 		}
 	}
 	return JoinErrors(errs...)

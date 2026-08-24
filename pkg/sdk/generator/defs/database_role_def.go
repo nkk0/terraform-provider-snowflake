@@ -9,7 +9,8 @@ func newDatabaseRoleKindOfRole() *g.QueryStruct {
 	return g.NewQueryStruct("DatabaseRoleKindOfRole").
 		OptionalIdentifier("DatabaseRoleName", g.KindOfT[sdkcommons.DatabaseObjectIdentifier](), g.IdentifierOptions().SQL("DATABASE ROLE")).
 		OptionalIdentifier("AccountRoleName", g.KindOfT[sdkcommons.AccountObjectIdentifier](), g.IdentifierOptions().SQL("ROLE")).
-		WithValidation(g.ExactlyOneValueSet, "DatabaseRoleName", "AccountRoleName")
+		OptionalIdentifier("UserName", g.KindOfT[sdkcommons.AccountObjectIdentifier](), g.IdentifierOptions().SQL("USER")).
+		WithValidation(g.ExactlyOneValueSet, "DatabaseRoleName", "AccountRoleName", "UserName")
 }
 
 var databaseRolesDef = g.NewInterface(

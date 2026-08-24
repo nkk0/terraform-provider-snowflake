@@ -57,6 +57,19 @@ resource "snowflake_grant_database_role" "g" {
   database_role_name = "\"${var.database}\".\"${snowflake_database_role.database_role.name}\""
   share_name         = snowflake_share.share.name
 }
+
+##################################
+### grant database role to user
+##################################
+
+resource "snowflake_user" "user" {
+  name = var.user_name
+}
+
+resource "snowflake_grant_database_role" "g" {
+  database_role_name = "\"${var.database}\".\"${snowflake_database_role.database_role.name}\""
+  user_name          = snowflake_user.user.name
+}
 ```
 
 -> **Note** Instead of using fully_qualified_name, you can reference objects managed outside Terraform by constructing a correct ID, consult [identifiers guide](../guides/identifiers_rework_design_decisions#new-computed-fully-qualified-name-field-in-resources).
@@ -69,7 +82,7 @@ resource "snowflake_grant_database_role" "g" {
 
 ### Required
 
-- `database_role_name` (String) The fully qualified name of the database role which will be granted to share or parent role. For more information about this resource, see [docs](./database_role).
+- `database_role_name` (String) The fully qualified name of the database role which will be granted to the share, parent role, or user. For more information about this resource, see [docs](./database_role).
 
 ### Optional
 
@@ -77,6 +90,7 @@ resource "snowflake_grant_database_role" "g" {
 - `parent_role_name` (String) The fully qualified name of the parent account role which will create a parent-child relationship between the roles. For more information about this resource, see [docs](./account_role).
 - `share_name` (String) The fully qualified name of the share on which privileges will be granted. For more information about this resource, see [docs](./share).
 - `timeouts` (Block, Optional) (see [below for nested schema](#nestedblock--timeouts))
+- `user_name` (String) The fully qualified name of the user to which the database role will be granted. For more information about this resource, see [docs](./user).
 
 ### Read-Only
 

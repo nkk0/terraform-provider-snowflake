@@ -43,3 +43,16 @@ resource "snowflake_grant_database_role" "g" {
   database_role_name = "\"${var.database}\".\"${snowflake_database_role.database_role.name}\""
   share_name         = snowflake_share.share.name
 }
+
+##################################
+### grant database role to user
+##################################
+
+resource "snowflake_user" "user" {
+  name = var.user_name
+}
+
+resource "snowflake_grant_database_role" "g" {
+  database_role_name = "\"${var.database}\".\"${snowflake_database_role.database_role.name}\""
+  user_name          = snowflake_user.user.name
+}

@@ -152,6 +152,50 @@ func TestAcc_GrantDatabaseRole_BasicUseCase_Share(t *testing.T) {
 	})
 }
 
+func TestAcc_GrantDatabaseRole_BasicUseCase_User(t *testing.T) {
+	database, databaseCleanup := testClient().Database.CreateDatabaseWithParametersSet(t)
+	t.Cleanup(databaseCleanup)
+
+	databaseRoleId := testClient().Ids.RandomDatabaseObjectIdentifierInDatabase(database.ID())
+	userId := testClient().Ids.RandomAccountObjectIdentifier()
+
+	configVariables := func() config.Variables {
+		return config.Variables{
+			"database":           config.StringVariable(database.ID().Name()),
+			"database_role_name": config.StringVariable(databaseRoleId.Name()),
+			"user_name":          config.StringVariable(userId.Name()),
+		}
+	}
+
+	resourceName := "snowflake_grant_database_role.test"
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: TestAccProtoV6ProviderFactories,
+		TerraformVersionChecks: []tfversion.TerraformVersionCheck{
+			tfversion.RequireAbove(tfversion.Version1_5_0),
+		},
+		CheckDestroy: CheckGrantDatabaseRoleDestroy(t),
+		Steps: []resource.TestStep{
+			{
+				ConfigDirectory: config.StaticDirectory("testdata/TestAcc_GrantDatabaseRole/user"),
+				ConfigVariables: configVariables(),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "database_role_name", databaseRoleId.FullyQualifiedName()),
+					resource.TestCheckResourceAttr(resourceName, "user_name", userId.Name()),
+					resource.TestCheckResourceAttr(resourceName, "id", fmt.Sprintf(`%v|%v|%v`, databaseRoleId.FullyQualifiedName(), "USER", userId.FullyQualifiedName())),
+				),
+			},
+			// test import
+			{
+				ConfigDirectory:   config.StaticDirectory("testdata/TestAcc_GrantDatabaseRole/user"),
+				ConfigVariables:   configVariables(),
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
 func TestAcc_GrantDatabaseRole_databaseRoleMixedQuoting(t *testing.T) {
 	databaseRoleId := testClient().Ids.RandomDatabaseObjectIdentifier()
 	databaseRoleName := databaseRoleId.Name()

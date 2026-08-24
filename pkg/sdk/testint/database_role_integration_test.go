@@ -282,6 +282,40 @@ func TestInt_DatabaseRoles(t *testing.T) {
 		require.NoError(t, err)
 	})
 
+	t.Run("grant and revoke database_role: to user", func(t *testing.T) {
+		role := createDatabaseRole(t)
+		roleId := testClientHelper().Ids.NewDatabaseObjectIdentifier(role.Name)
+
+		user, userCleanup := testClientHelper().User.CreateUser(t)
+		t.Cleanup(userCleanup)
+
+		grantRequest := sdk.NewGrantDatabaseRoleRequest(roleId).WithUser(user.ID())
+		err := client.DatabaseRoles.Grant(ctx, grantRequest)
+		require.NoError(t, err)
+
+		grants, err := client.Grants.Show(ctx, &sdk.ShowGrantOptions{
+			Of: &sdk.ShowGrantsOf{
+				DatabaseRole: roleId,
+			},
+		})
+		require.NoError(t, err)
+		require.Len(t, grants, 1)
+		assert.Equal(t, sdk.ObjectTypeUser, grants[0].GrantedTo)
+		assert.Equal(t, user.ID().Name(), grants[0].GranteeName.Name())
+
+		revokeRequest := sdk.NewRevokeDatabaseRoleRequest(roleId).WithUser(user.ID())
+		err = client.DatabaseRoles.Revoke(ctx, revokeRequest)
+		require.NoError(t, err)
+
+		grants, err = client.Grants.Show(ctx, &sdk.ShowGrantOptions{
+			Of: &sdk.ShowGrantsOf{
+				DatabaseRole: roleId,
+			},
+		})
+		require.NoError(t, err)
+		assert.Empty(t, grants)
+	})
+
 	t.Run("grant and revoke database_role: to share", func(t *testing.T) {
 		role := createDatabaseRole(t)
 		roleId := testClientHelper().Ids.NewDatabaseObjectIdentifier(role.Name)

@@ -54,6 +54,16 @@ func (s *RevokeDatabaseRoleRequest) WithDatabaseRole(databaseRole DatabaseObject
 	return s.WithFrom(*NewDatabaseRoleKindOfRoleRequest().WithDatabaseRoleName(databaseRole))
 }
 
+// WithUser is a convenience method for granting a database role to a user.
+func (s *GrantDatabaseRoleRequest) WithUser(user AccountObjectIdentifier) *GrantDatabaseRoleRequest {
+	return s.WithTo(*NewDatabaseRoleKindOfRoleRequest().WithUserName(user))
+}
+
+// WithUser is a convenience method for revoking a database role from a user.
+func (s *RevokeDatabaseRoleRequest) WithUser(user AccountObjectIdentifier) *RevokeDatabaseRoleRequest {
+	return s.WithFrom(*NewDatabaseRoleKindOfRoleRequest().WithUserName(user))
+}
+
 func (opts *AlterDatabaseRoleOptions) additionalValidations() error {
 	if opts.RenameTo != nil {
 		if opts.name.DatabaseName() != opts.RenameTo.DatabaseName() {

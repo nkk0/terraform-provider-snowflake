@@ -144,6 +144,11 @@ func (s *DatabaseRoleKindOfRoleRequest) WithAccountRoleName(accountRoleName Acco
 	return s
 }
 
+func (s *DatabaseRoleKindOfRoleRequest) WithUserName(userName AccountObjectIdentifier) *DatabaseRoleKindOfRoleRequest {
+	s.UserName = &userName
+	return s
+}
+
 func NewRevokeDatabaseRoleRequest(
 	name DatabaseObjectIdentifier,
 ) *RevokeDatabaseRoleRequest {

@@ -138,6 +138,7 @@ func (r *GrantDatabaseRoleRequest) toOpts() *GrantDatabaseRoleOptions {
 	opts.To = DatabaseRoleKindOfRole{
 		DatabaseRoleName: r.To.DatabaseRoleName,
 		AccountRoleName:  r.To.AccountRoleName,
+		UserName:         r.To.UserName,
 	}
 	return opts
 }
@@ -149,6 +150,7 @@ func (r *RevokeDatabaseRoleRequest) toOpts() *RevokeDatabaseRoleOptions {
 	opts.From = DatabaseRoleKindOfRole{
 		DatabaseRoleName: r.From.DatabaseRoleName,
 		AccountRoleName:  r.From.AccountRoleName,
+		UserName:         r.From.UserName,
 	}
 	return opts
 }

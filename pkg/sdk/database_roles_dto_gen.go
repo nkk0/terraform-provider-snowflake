@@ -57,6 +57,7 @@ type GrantDatabaseRoleRequest struct {
 type DatabaseRoleKindOfRoleRequest struct {
 	DatabaseRoleName *DatabaseObjectIdentifier
 	AccountRoleName  *AccountObjectIdentifier
+	UserName         *AccountObjectIdentifier
 }
 
 type RevokeDatabaseRoleRequest struct {

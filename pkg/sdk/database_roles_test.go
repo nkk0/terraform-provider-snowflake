@@ -261,6 +261,8 @@ func TestDatabaseRoles_Grant(t *testing.T) {
 	databaseRoleId := randomDatabaseObjectIdentifier()
 	accountRoleId := randomAccountObjectIdentifier()
 
+	userId := randomAccountObjectIdentifier()
+
 	setUpOpts := func() *GrantDatabaseRoleOptions {
 		return &GrantDatabaseRoleOptions{
 			name: id,
@@ -280,14 +282,14 @@ func TestDatabaseRoles_Grant(t *testing.T) {
 
 	t.Run("validation: no role", func(t *testing.T) {
 		opts := setUpOpts()
-		assertOptsInvalidJoinedErrors(t, opts, errExactlyOneOf("GrantDatabaseRoleOptions.To", "DatabaseRoleName", "AccountRoleName"))
+		assertOptsInvalidJoinedErrors(t, opts, errExactlyOneOf("GrantDatabaseRoleOptions.To", "DatabaseRoleName", "AccountRoleName", "UserName"))
 	})
 
 	t.Run("validation: multiple roles", func(t *testing.T) {
 		opts := setUpOpts()
 		opts.To.DatabaseRoleName = &databaseRoleId
 		opts.To.AccountRoleName = &accountRoleId
-		assertOptsInvalidJoinedErrors(t, opts, errExactlyOneOf("GrantDatabaseRoleOptions.To", "DatabaseRoleName", "AccountRoleName"))
+		assertOptsInvalidJoinedErrors(t, opts, errExactlyOneOf("GrantDatabaseRoleOptions.To", "DatabaseRoleName", "AccountRoleName", "UserName"))
 	})
 
 	t.Run("grant to database role", func(t *testing.T) {
@@ -303,12 +305,21 @@ func TestDatabaseRoles_Grant(t *testing.T) {
 
 		assertOptsValidAndSQLEquals(t, opts, `GRANT DATABASE ROLE %s TO ROLE %s`, id.FullyQualifiedName(), accountRoleId.FullyQualifiedName())
 	})
+
+	t.Run("grant to user", func(t *testing.T) {
+		opts := setUpOpts()
+		opts.To.UserName = &userId
+
+		assertOptsValidAndSQLEquals(t, opts, `GRANT DATABASE ROLE %s TO USER %s`, id.FullyQualifiedName(), userId.FullyQualifiedName())
+	})
 }
 
 func TestDatabaseRoles_Revoke(t *testing.T) {
 	id := randomDatabaseObjectIdentifier()
 	databaseRoleId := randomDatabaseObjectIdentifier()
 	accountRoleId := randomAccountObjectIdentifier()
+
+	userId := randomAccountObjectIdentifier()
 
 	setUpOpts := func() *RevokeDatabaseRoleOptions {
 		return &RevokeDatabaseRoleOptions{
@@ -329,14 +340,14 @@ func TestDatabaseRoles_Revoke(t *testing.T) {
 
 	t.Run("validation: no role", func(t *testing.T) {
 		opts := setUpOpts()
-		assertOptsInvalidJoinedErrors(t, opts, errExactlyOneOf("RevokeDatabaseRoleOptions.From", "DatabaseRoleName", "AccountRoleName"))
+		assertOptsInvalidJoinedErrors(t, opts, errExactlyOneOf("RevokeDatabaseRoleOptions.From", "DatabaseRoleName", "AccountRoleName", "UserName"))
 	})
 
 	t.Run("validation: multiple roles", func(t *testing.T) {
 		opts := setUpOpts()
 		opts.From.DatabaseRoleName = &databaseRoleId
 		opts.From.AccountRoleName = &accountRoleId
-		assertOptsInvalidJoinedErrors(t, opts, errExactlyOneOf("RevokeDatabaseRoleOptions.From", "DatabaseRoleName", "AccountRoleName"))
+		assertOptsInvalidJoinedErrors(t, opts, errExactlyOneOf("RevokeDatabaseRoleOptions.From", "DatabaseRoleName", "AccountRoleName", "UserName"))
 	})
 
 	t.Run("revoke from database role", func(t *testing.T) {
@@ -351,6 +362,13 @@ func TestDatabaseRoles_Revoke(t *testing.T) {
 		opts.From.AccountRoleName = &accountRoleId
 
 		assertOptsValidAndSQLEquals(t, opts, `REVOKE DATABASE ROLE %s FROM ROLE %s`, id.FullyQualifiedName(), accountRoleId.FullyQualifiedName())
+	})
+
+	t.Run("revoke from user", func(t *testing.T) {
+		opts := setUpOpts()
+		opts.From.UserName = &userId
+
+		assertOptsValidAndSQLEquals(t, opts, `REVOKE DATABASE ROLE %s FROM USER %s`, id.FullyQualifiedName(), userId.FullyQualifiedName())
 	})
 }
 

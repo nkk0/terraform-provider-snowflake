@@ -21,7 +21,7 @@ var grantDatabaseRoleSchema = map[string]*schema.Schema{
 	"database_role_name": {
 		Type:             schema.TypeString,
 		Required:         true,
-		Description:      relatedResourceDescription("The fully qualified name of the database role which will be granted to share or parent role.", resources.DatabaseRole),
+		Description:      relatedResourceDescription("The fully qualified name of the database role which will be granted to the share, parent role, or user.", resources.DatabaseRole),
 		ForceNew:         true,
 		ValidateDiagFunc: IsValidIdentifier[sdk.DatabaseObjectIdentifier](),
 		DiffSuppressFunc: suppressIdentifierQuoting,
@@ -37,6 +37,7 @@ var grantDatabaseRoleSchema = map[string]*schema.Schema{
 			"parent_role_name",
 			"parent_database_role_name",
 			"share_name",
+			"user_name",
 		},
 	},
 	"parent_database_role_name": {
@@ -50,6 +51,7 @@ var grantDatabaseRoleSchema = map[string]*schema.Schema{
 			"parent_role_name",
 			"parent_database_role_name",
 			"share_name",
+			"user_name",
 		},
 	},
 	"share_name": {
@@ -63,6 +65,21 @@ var grantDatabaseRoleSchema = map[string]*schema.Schema{
 			"parent_role_name",
 			"parent_database_role_name",
 			"share_name",
+			"user_name",
+		},
+	},
+	"user_name": {
+		Type:             schema.TypeString,
+		Optional:         true,
+		Description:      relatedResourceDescription("The fully qualified name of the user to which the database role will be granted.", resources.User),
+		ForceNew:         true,
+		ValidateDiagFunc: IsValidIdentifier[sdk.AccountObjectIdentifier](),
+		DiffSuppressFunc: suppressIdentifierQuoting,
+		ExactlyOneOf: []string{
+			"parent_role_name",
+			"parent_database_role_name",
+			"share_name",
+			"user_name",
 		},
 	},
 }
@@ -113,8 +130,16 @@ func GrantDatabaseRole() *schema.Resource {
 					if err := d.Set("share_name", shareId.Name()); err != nil {
 						return nil, err
 					}
+				case "USER":
+					userId, err := sdk.ParseAccountObjectIdentifier(parts[2])
+					if err != nil {
+						return nil, err
+					}
+					if err := d.Set("user_name", userId.Name()); err != nil {
+						return nil, err
+					}
 				default:
-					return nil, fmt.Errorf("invalid object type specified: %v, expected ROLE, DATABASE ROLE, or SHARE", parts[1])
+					return nil, fmt.Errorf("invalid object type specified: %v, expected ROLE, DATABASE ROLE, SHARE, or USER", parts[1])
 				}
 
 				return []*schema.ResourceData{d}, nil
@@ -162,6 +187,16 @@ func CreateGrantDatabaseRole(ctx context.Context, d *schema.ResourceData, meta a
 		snowflakeResourceID = helpers.EncodeResourceIdentifier(databaseRoleIdentifier.FullyQualifiedName(), sdk.ObjectTypeShare.String(), shareIdentifier.FullyQualifiedName())
 		req := sdk.NewGrantToShareDatabaseRoleRequest(databaseRoleIdentifier, shareIdentifier)
 		if err := client.DatabaseRoles.GrantToShare(ctx, req); err != nil {
+			return diag.FromErr(err)
+		}
+	} else if userName, ok := d.GetOk("user_name"); ok && userName.(string) != "" {
+		userIdentifier, err := sdk.ParseAccountObjectIdentifier(userName.(string))
+		if err != nil {
+			return diag.FromErr(err)
+		}
+		snowflakeResourceID = helpers.EncodeResourceIdentifier(databaseRoleIdentifier.FullyQualifiedName(), sdk.ObjectTypeUser.String(), userIdentifier.FullyQualifiedName())
+		req := sdk.NewGrantDatabaseRoleRequest(databaseRoleIdentifier).WithUser(userIdentifier)
+		if err := client.DatabaseRoles.Grant(ctx, req); err != nil {
 			return diag.FromErr(err)
 		}
 	}
@@ -251,6 +286,14 @@ func DeleteGrantDatabaseRole(ctx context.Context, d *schema.ResourceData, meta a
 			return diag.FromErr(err)
 		}
 		if err = revokeFromShareFunc(ctx, sdk.NewRevokeFromShareDatabaseRoleRequest(id, sharedId)); err != nil {
+			return diag.FromErr(err)
+		}
+	case "USER":
+		userId, err := sdk.ParseAccountObjectIdentifier(granteeName)
+		if err != nil {
+			return diag.FromErr(err)
+		}
+		if err = revokeFunc(ctx, sdk.NewRevokeDatabaseRoleRequest(id).WithUser(userId)); err != nil {
 			return diag.FromErr(err)
 		}
 	}

@@ -120,6 +120,7 @@ type GrantDatabaseRoleOptions struct {
 type DatabaseRoleKindOfRole struct {
 	DatabaseRoleName *DatabaseObjectIdentifier `ddl:"identifier" sql:"DATABASE ROLE"`
 	AccountRoleName  *AccountObjectIdentifier  `ddl:"identifier" sql:"ROLE"`
+	UserName         *AccountObjectIdentifier  `ddl:"identifier" sql:"USER"`
 }
 
 // RevokeDatabaseRoleOptions is based on https://docs.snowflake.com/en/sql-reference/sql/revoke-database-role.
