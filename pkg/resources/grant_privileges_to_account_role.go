@@ -1133,15 +1133,6 @@ func computePrivileges(id GrantPrivilegesToAccountRoleId, grants []sdk.Grant, gr
 			continue
 		}
 
-		// If grantedBy is an empty string, it means:
-		// - it's a future grant, or
-		// - it's a predefined Snowflake grant
-		// Thus, we should skip if we are getting future grants when not specified in the SHOW opts, or
-		// we are dealing with predefined object other than the "SNOWFLAKE" database (unsupported feature).
-		if (opts.Future == nil || !*opts.Future) && grant.GrantedBy.Name() == "" && grant.Name.Name() != "SNOWFLAKE" {
-			continue
-		}
-
 		// grant_on is for future grants, granted_on is for current grants.
 		// They function the same way though in a test for matching the object type
 		//

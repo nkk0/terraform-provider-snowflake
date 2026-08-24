@@ -24,6 +24,14 @@ for changes required after enabling given [Snowflake BCR Bundle](https://docs.sn
 > [!TIP]
 > If you're still using the `Snowflake-Labs/snowflake` source, see [Upgrading from Snowflake-Labs Provider](./SNOWFLAKEDB_MIGRATION.md) to upgrade to the snowflakedb namespace.
 
+## v2.20.x ➞ v2.21.0
+
+### snowflake_grant_privileges_to_account_role and snowflake_grant_privileges_to_database_role: grants with an empty granted_by are no longer ignored
+
+When the role that originally granted a privilege is dropped, Snowflake returns an empty `granted_by` for that grant in SHOW GRANTS output. Previously, both resources silently skipped such rows when reading grants, so existing privileges were reported as missing and Terraform planned to re-grant them on every run (or failed to detect them after import). Grants are now matched by privilege, grantee, object, and grant option only, regardless of `granted_by`.
+
+No changes are required for existing configurations. If you relied on the old behavior to re-grant privileges under a new role, re-create those grants explicitly instead.
+
 ## v2.19.x ➞ v2.20.0
 
 ### *(new feature)* New hybrid table resource

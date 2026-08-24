@@ -831,11 +831,6 @@ func computeDatabaseRolePrivileges(id GrantPrivilegesToDatabaseRoleId, grants []
 			continue
 		}
 		if id.WithGrantOption == grant.GrantOption && id.DatabaseRoleName.Name() == grant.GranteeName.Name() {
-			// Future grants do not have grantedBy, only current grants do.
-			// If grantedby is an empty string, it means terraform could not have created the grant
-			if (opts.Future == nil || !*opts.Future) && grant.GrantedBy.Name() == "" {
-				continue
-			}
 			// grant_on is for future grants, granted_on is for current grants.
 			// They function the same way though in a test for matching the object type
 			if *grantedOn == grant.GrantedOn || *grantedOn == grant.GrantOn {
