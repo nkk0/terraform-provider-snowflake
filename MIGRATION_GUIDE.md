@@ -24,6 +24,24 @@ for changes required after enabling given [Snowflake BCR Bundle](https://docs.sn
 > [!TIP]
 > If you're still using the `Snowflake-Labs/snowflake` source, see [Upgrading from Snowflake-Labs Provider](./SNOWFLAKEDB_MIGRATION.md) to upgrade to the snowflakedb namespace.
 
+## v2.20.x ➞ v2.21.0
+
+### *(new feature)* New replication group resource and data source
+
+#### Resource
+
+We have added a new preview resource for managing replication groups: [snowflake_replication_group](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/resources/replication_group). Check the [official Snowflake documentation](https://docs.snowflake.com/en/sql-reference/sql/create-replication-group) to know more. Unlike failover groups, replication groups are available on all Snowflake editions.
+
+This feature will be marked as stable in a future release. Breaking changes are expected, even without bumping the major version. To use it, add `snowflake_replication_group_resource` to the `preview_features_enabled` field in the provider configuration.
+
+#### Data source
+
+We have also added a new preview data source listing replication groups: [snowflake_replication_groups](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/replication_groups). It is based on [SHOW REPLICATION GROUPS](https://docs.snowflake.com/en/sql-reference/sql/show-replication-groups).
+
+To use it, add `snowflake_replication_groups_datasource` to the `preview_features_enabled` field in the provider configuration.
+
+No changes are required for existing configurations unless you want to adopt this preview feature with Terraform.
+
 ## v2.19.x ➞ v2.20.0
 
 ### *(new feature)* New hybrid table resource

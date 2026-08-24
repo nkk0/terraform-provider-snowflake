@@ -57,6 +57,7 @@ func init() {
 		pipesDef,
 		postgresInstancesDef,
 		proceduresDef,
+		replicationGroupsDef,
 		resourceMonitorsDef,
 		rolesDef,
 		rowAccessPoliciesDef,

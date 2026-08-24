@@ -116,6 +116,8 @@ const (
 	ProcedureSqlResource                           feature = "snowflake_procedure_sql_resource"
 	ProceduresDatasource                           feature = "snowflake_procedures_datasource"
 	CurrentRoleDatasource                          feature = "snowflake_current_role_datasource"
+	ReplicationGroupResource                       feature = "snowflake_replication_group_resource"
+	ReplicationGroupsDatasource                    feature = "snowflake_replication_groups_datasource"
 	SemanticViewResource                           feature = "snowflake_semantic_view_resource"
 	SemanticViewDatasource                         feature = "snowflake_semantic_views_datasource"
 	SessionPoliciesDatasource                      feature = "snowflake_session_policies_datasource"
@@ -227,6 +229,8 @@ var allPreviewFeatures = []feature{
 	// PostgresForkResource,
 	PostgresInstanceResource,
 	CurrentRoleDatasource,
+	ReplicationGroupResource,
+	ReplicationGroupsDatasource,
 	SemanticViewResource,
 	SemanticViewDatasource,
 	SequenceResource,
