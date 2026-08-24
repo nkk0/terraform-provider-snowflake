@@ -21,6 +21,8 @@
 - [snowflake_materialized_views](./docs/data-sources/materialized_views)
 - [snowflake_mcp_servers](./docs/data-sources/mcp_servers)
 - [snowflake_notebooks](./docs/data-sources/notebooks)
+- [snowflake_openflow_deployments](./docs/data-sources/openflow_deployments)
+- [snowflake_openflow_runtimes](./docs/data-sources/openflow_runtimes)
 - [snowflake_parameters](./docs/data-sources/parameters)
 - [snowflake_pipes](./docs/data-sources/pipes)
 - [snowflake_procedures](./docs/data-sources/procedures)

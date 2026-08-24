@@ -24,6 +24,20 @@ for changes required after enabling given [Snowflake BCR Bundle](https://docs.sn
 > [!TIP]
 > If you're still using the `Snowflake-Labs/snowflake` source, see [Upgrading from Snowflake-Labs Provider](./SNOWFLAKEDB_MIGRATION.md) to upgrade to the snowflakedb namespace.
 
+## v2.20.x ➞ v2.21.0
+
+### *(new feature)* New Openflow deployments and Openflow runtimes data sources
+
+We have added new preview data sources for auditing Openflow objects:
+- [snowflake_openflow_deployments](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/openflow_deployments) — based on SHOW OPENFLOW DEPLOYMENTS, optionally enriched with DESCRIBE OPENFLOW DEPLOYMENT output.
+- [snowflake_openflow_runtimes](https://registry.terraform.io/providers/snowflakedb/snowflake/latest/docs/data-sources/openflow_runtimes) — based on SHOW OPENFLOW RUNTIMES. DESCRIBE output is not included because SHOW OPENFLOW RUNTIMES does not return the database and schema of a runtime, so its identifier cannot be reconstructed from the SHOW output alone.
+
+Openflow runtimes are usually created by the Openflow control plane, so data sources (rather than resources) are the first step of Openflow support: they let Terraform reference and audit deployments and runtimes without owning their lifecycle.
+
+To use them, add `snowflake_openflow_deployments_datasource` and/or `snowflake_openflow_runtimes_datasource` to the `preview_features_enabled` field in the provider configuration.
+
+No changes are required for existing configurations unless you want to adopt this preview feature with Terraform.
+
 ## v2.19.x ➞ v2.20.0
 
 ### *(new feature)* New hybrid table resource

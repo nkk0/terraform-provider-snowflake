@@ -780,6 +780,8 @@ func getDataSources() map[string]*schema.Resource {
 		"snowflake_network_policies":                   datasources.NetworkPolicies(),
 		"snowflake_network_rules":                      datasources.NetworkRules(),
 		"snowflake_notebooks":                          datasources.Notebooks(),
+		"snowflake_openflow_deployments":               datasources.OpenflowDeployments(),
+		"snowflake_openflow_runtimes":                  datasources.OpenflowRuntimes(),
 		"snowflake_parameters":                         datasources.Parameters(),
 		"snowflake_password_policies":                  datasources.PasswordPolicies(),
 		"snowflake_pipes":                              datasources.Pipes(),

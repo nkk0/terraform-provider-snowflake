@@ -101,6 +101,8 @@ const (
 	NetworkRulesDatasource                         feature = "snowflake_network_rules_datasource"
 	NotebookResource                               feature = "snowflake_notebook_resource"
 	NotebooksDatasource                            feature = "snowflake_notebooks_datasource"
+	OpenflowDeploymentsDatasource                  feature = "snowflake_openflow_deployments_datasource"
+	OpenflowRuntimesDatasource                     feature = "snowflake_openflow_runtimes_datasource"
 	NotificationIntegrationResource                feature = "snowflake_notification_integration_resource"
 	ObjectParameterResource                        feature = "snowflake_object_parameter_resource"
 	PasswordPoliciesDatasource                     feature = "snowflake_password_policies_datasource"
@@ -219,6 +221,8 @@ var allPreviewFeatures = []feature{
 	NetworkPolicyAttachmentResource,
 	NotebookResource,
 	NotebooksDatasource,
+	OpenflowDeploymentsDatasource,
+	OpenflowRuntimesDatasource,
 	EmailNotificationIntegrationResource,
 	NotificationIntegrationResource,
 	ObjectParameterResource,
